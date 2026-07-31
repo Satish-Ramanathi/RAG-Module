@@ -1,0 +1,55 @@
+# Data Analytics, Python & AI Fullstack Interview Guide
+
+## Section 1: Python Basics & Programming Fundamentals
+
+### Q1: What is the difference between a List and a Tuple in Python?
+* **Mutability:** Lists are mutable (can be edited, appended, or sorted after creation). Tuples are immutable (cannot be modified once created).
+* **Syntax:** Lists use square brackets `[]` (e.g., `[list_item1, list_item2]`), while tuples use parentheses `()` (e.g., `(item1, item2)`).
+* **Performance:** Tuples are slightly faster to iterate and require less memory allocation due to their static nature.
+* **Usage:** Use lists for collections of data that will change over time. Use tuples for fixed collections of data (like coordinates or database configurations).
+
+### Q2: What are Python Generators and how do they save memory?
+Generators are functions that return an iterator using the `yield` keyword instead of returning a static value via `return`.
+Instead of loading an entire sequence into memory (like a list), a generator yields items one at a time on-demand (lazy evaluation). This is extremely useful when processing massive files or streams where loading everything at once would cause Out-Of-Memory (OOM) errors.
+
+### Q3: What is the difference between shallow copy and deep copy in Python?
+* **Shallow Copy:** Creates a new object but inserts references to the original nested objects. Modifying a nested list in a shallow copy *will* change the original.
+* **Deep Copy:** Recursively creates a copy of the parent object and all nested items. Changes made to the copy do not affect the original.
+
+---
+
+## Section 2: Data Analytics & Pandas
+
+### Q4: How do you handle missing or null values in a Pandas DataFrame?
+* **Detection:** Use `df.isnull()` or `df.isna()` to find missing values.
+* **Removal:** Use `df.dropna()` to remove rows or columns containing null values.
+* **Imputation:** Use `df.fillna(value)` to replace nulls with a static value, mean, median, or mode.
+* **Interpolation:** Use `df.interpolate()` to estimate values based on surrounding rows (common in time-series data).
+
+### Q5: What is the difference between pivot() and melt() in Pandas?
+* **pivot():** Reshapes data from a "long" format (many rows, few columns) to a "wide" format (fewer rows, more columns) by turning unique row values into column headers.
+* **melt():** Does the reverse (unpivots). It takes a "wide" DataFrame and turns columns into row variables, turning it into a "long" format.
+
+### Q6: How do you merge and join DataFrames in Pandas?
+* **pd.merge():** Merges DataFrames based on common key columns (similar to SQL JOIN). Supports `inner`, `outer`, `left`, and `right` joins.
+* **df.join():** Joins DataFrames based on their index rather than specific columns.
+
+---
+
+## Section 3: AI Fullstack & RAG Systems
+
+### Q7: What is Retrieval-Augmented Generation (RAG) and why is it preferred over Fine-Tuning for facts?
+* **RAG:** Dynamically retrieves relevant context from an external data source (like a PDF or database) and injects it into the prompt template for the LLM to generate an answer.
+  * **Pro:** Easy to update (just add/remove documents), zero training cost, links to citations, and reduces hallucinations.
+* **Fine-Tuning:** Continues training the model weights on a specific dataset to learn style, structure, or specialized vocabulary.
+  * **Con:** Expensive, prone to knowledge cutoff/hallucination, and hard to update with real-time facts.
+
+### Q8: How do Vector Databases work in a RAG pipeline?
+1. **Document Ingestion:** Text documents are split into small chunks.
+2. **Embedding Generation:** Each chunk is passed through an embedding model to generate a numerical vector (a list of floating-point numbers representing semantic meaning).
+3. **Storage:** The vectors and raw texts are stored in the database.
+4. **Querying:** A user query is embedded into a vector, and the database uses similarity metrics (like Cosine Similarity or Euclidean Distance) to retrieve the top-K chunks with the closest vectors.
+
+### Q9: What is the difference between Lexical Search (TF-IDF) and Semantic Search (Vector)?
+* **Lexical Search (TF-IDF):** Matches exact word occurrences and frequencies. Fast and great for exact matches (serial numbers, specific names), but fails to understand synonyms or intent.
+* **Semantic Search (Vector):** Compares numerical vectors representing conceptual meanings. Understands context, synonyms, and multi-lingual equivalents (e.g., matching "automobile" with "car"), but requires model endpoints and is slower to index.

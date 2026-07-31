@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InterviewPrep AI - RAG Knowledge Dashboard</title>
+    <meta name="description" content="An advanced Retrieval-Augmented Generation dashboard for technical and HR interview preparation.">
+    <!-- Google Fonts: Inter & Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header Banner -->
+        <header class="app-header">
+            <div class="logo-container">
+                <div class="logo-orb"></div>
+                <div class="logo-text">
+                    <h1>InterviewPrep <span class="accent-text">AI</span></h1>
+                    <p class="tagline">RAG-Powered Mentorship & Knowledge Engine</p>
+                </div>
+            </div>
+            <div class="system-status">
+                <span class="status-indicator online" id="statusIndicator"></span>
+                <span class="status-text" id="statusText">System Ready</span>
+            </div>
+        </header>
+
+        <!-- Main Dashboard Workspace -->
+        <main class="dashboard-grid">
+            
+            <!-- Left Panel: Control Center & Files -->
+            <section class="panel control-panel" aria-label="Control and Configuration Panel">
+                <div class="panel-section">
+                    <h2><span class="panel-icon">⚙️</span> Settings</h2>
+                    
+                    <div class="control-group">
+                        <label for="providerSelect">AI Provider</label>
+                        <select id="providerSelect" class="styled-select">
+                            <option value="offline" selected>Offline / Local Mock (TF-IDF)</option>
+                            <option value="gemini">Google Gemini API</option>
+                            <option value="openai">OpenAI API</option>
+                        </select>
+                    </div>
+
+                    <div class="control-group id-api-key" id="apiKeyGroup" style="display: none;">
+                        <label for="apiKeyInput">API Key</label>
+                        <input type="password" id="apiKeyInput" class="styled-input" placeholder="Enter API Key...">
+                    </div>
+
+                    <div class="control-group" id="modelSelectGroup" style="display: none;">
+                        <label for="modelSelect">LLM Model</label>
+                        <select id="modelSelect" class="styled-select">
+                            <!-- Populated dynamically -->
+                        </select>
+                    </div>
+
+                    <div class="control-group">
+                        <label for="searchTypeSelect">Retrieval Method</label>
+                        <select id="searchTypeSelect" class="styled-select">
+                            <option value="keyword" selected>Keyword Match (TF-IDF)</option>
+                            <option value="vector">Semantic Vector Search</option>
+                        </select>
+                        <small class="helper-text" id="searchHelperText">Uses lexical analysis. Works completely offline.</small>
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <h2><span class="panel-icon">📏</span> Chunker Parameters</h2>
+                    
+                    <div class="control-group">
+                        <div class="slider-header">
+                            <label for="chunkSizeSlider">Chunk Size</label>
+                            <span class="slider-val" id="chunkSizeVal">500 ch</span>
+                        </div>
+                        <input type="range" id="chunkSizeSlider" min="200" max="1500" step="50" value="500" class="styled-slider">
+                    </div>
+
+                    <div class="control-group">
+                        <div class="slider-header">
+                            <label for="chunkOverlapSlider">Chunk Overlap</label>
+                            <span class="slider-val" id="chunkOverlapVal">100 ch</span>
+                        </div>
+                        <input type="range" id="chunkOverlapSlider" min="20" max="400" step="10" value="100" class="styled-slider">
+                    </div>
+
+                    <div class="control-group">
+                        <div class="slider-header">
+                            <label for="topKSlider">Top-K Context Chunks</label>
+                            <span class="slider-val" id="topKVal">3</span>
+                        </div>
+                        <input type="range" id="topKSlider" min="1" max="8" step="1" value="3" class="styled-slider">
+                    </div>
+                </div>
+
+                <div class="panel-section files-section">
+                    <h2><span class="panel-icon">📂</span> Documents</h2>
+                    
+                    <!-- Drag and Drop Zone -->
+                    <div class="upload-dropzone" id="dropzone">
+                        <div class="dropzone-icon-wrap">
+                            <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+                            </svg>
+                        </div>
+                        <p class="dropzone-title">Drag &amp; Drop your files here</p>
+                        <p class="dropzone-sub">PDF, TXT, MD, CSV, JSON &bull; Multiple files supported</p>
+                        <button type="button" class="btn btn-upload" id="browseBtn">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+                            </svg>
+                            Browse &amp; Select Files
+                        </button>
+                        <input type="file" id="fileInput" style="display: none;" accept=".txt,.md,.csv,.json,.pdf" multiple>
+                    </div>
+
+                    <!-- Upload Progress Area -->
+                    <div id="uploadProgressArea" style="display:none;">
+                        <div class="upload-progress-header">
+                            <span id="uploadProgressLabel">Uploading files...</span>
+                            <span id="uploadProgressCount" class="upload-progress-count">0/0</span>
+                        </div>
+                        <div id="uploadProgressList"></div>
+                    </div>
+
+                    <!-- File List -->
+                    <div class="file-list-container">
+                        <h3>Indexed Documents (<span id="fileCount">0</span>)</h3>
+                        <ul class="file-list" id="fileList">
+                            <!-- Dynamic items will be added here -->
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Center Panel: Chat Interface -->
+            <section class="panel chat-panel" aria-label="Interactive Chat Window">
+                <div class="chat-header">
+                    <div class="chat-header-info">
+                        <h2>Interview Assistant</h2>
+                        <p id="chatSubtext">Offline Mode • Retrieval: Keyword</p>
+                    </div>
+                    <button class="btn btn-secondary btn-sm" id="clearChatBtn" title="Clear Chat History">
+                        Clear Chat
+                    </button>
+                </div>
+
+                <div class="chat-messages" id="chatMessages">
+                    <div class="message system">
+                        <div class="message-avatar">🤖</div>
+                        <div class="message-content">
+                            <p>Welcome! I am **InterviewPrep AI**. I'm connected to your local workspace index.</p>
+                            <p>To begin:
+                            1. **Upload study files** (resumes, coding guides, SQL sheets, or project summaries) on the left panel.
+                            2. **Ask me questions** related to your documents.
+                            3. Use **Settings** to unlock the full potential of LLM synthesis by entering a Gemini or OpenAI API Key.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chat Input area -->
+                <div class="chat-input-area">
+                    <form id="chatForm" class="chat-form">
+                        <textarea id="chatInput" placeholder="Ask a question about your documents..." required rows="1"></textarea>
+                        <button type="submit" class="btn btn-primary send-btn" id="sendBtn" aria-label="Send Query">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="send-icon">
+                                <line x1="22" y1="2" x2="11" y2="13"></line>
+                                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                            </svg>
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Right Panel: RAG Inspector & Metrics -->
+            <section class="panel inspector-panel" aria-label="RAG Similarity and Context Inspector">
+                <div class="panel-section header-section">
+                    <h2><span class="panel-icon">🔍</span> RAG Inspector</h2>
+                    <p class="section-desc">View real-time similarity metrics and retrieved context.</p>
+                </div>
+
+                <div class="inspector-section">
+                    <h3>Performance Details</h3>
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <span class="metric-label">Latency</span>
+                            <span class="metric-value" id="metricLatency">0 ms</span>
+                        </div>
+                        <div class="metric-card">
+                            <span class="metric-label">Chunks Retrieved</span>
+                            <span class="metric-value" id="metricChunks">0</span>
+                        </div>
+                        <div class="metric-card">
+                            <span class="metric-label">Query Method</span>
+                            <span class="metric-value" id="metricMethod">Keyword</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="inspector-section flex-grow">
+                    <h3>Retrieved Source Chunks</h3>
+                    <div class="sources-list" id="inspectorSources">
+                        <div class="empty-state">
+                            <p>No query made yet. Retained source contexts will show up here along with similarity weights.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Notification Toast -->
+    <div class="toast-container" id="toastContainer"></div>
+    <script src="script.js"></script>
+</body>
+</html>

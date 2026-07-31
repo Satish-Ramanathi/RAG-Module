@@ -1,0 +1,16 @@
+Python Generators and Data Analytics Interview Guide
+
+Q: What is a Python generator?
+A generator is a function that uses the yield keyword instead of return. It produces items one at a time lazily, saving memory when processing large datasets.
+
+Q: What is GroupBy in Pandas?
+GroupBy splits a DataFrame by column values, applies aggregation functions like sum or mean, then combines results back. It follows a split-apply-combine pattern.
+
+Q: What is RAG?
+Retrieval-Augmented Generation (RAG) retrieves relevant document chunks and injects them into an LLM prompt to generate accurate answers grounded in your data.
+
+Q: What is a Vector Database?
+A vector database stores numerical embeddings of text chunks. It uses cosine similarity to find the most semantically relevant chunks for a given query.
+
+Q: What is Data Analytics?
+Data analytics involves collecting, cleaning, transforming, and analyzing data to extract insights and support business decision-making. Common tools include Python, Pandas, SQL, and visualization libraries like Matplotlib.
