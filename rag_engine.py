@@ -7,8 +7,12 @@ import requests
 
 # Set up paths
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DATA_DIR = os.path.join(BASE_DIR, 'data')
-DB_DIR = os.path.join(BASE_DIR, 'db')
+if os.environ.get("VERCEL"):
+    DATA_DIR = "/tmp/data"
+    DB_DIR = "/tmp/db"
+else:
+    DATA_DIR = os.path.join(BASE_DIR, 'data')
+    DB_DIR = os.path.join(BASE_DIR, 'db')
 
 # Ensure directories exist
 os.makedirs(DATA_DIR, exist_ok=True)
